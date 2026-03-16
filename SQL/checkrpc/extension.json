@@ -1,0 +1,53 @@
+{
+  "name": "sql-checkrpc",
+  "version": "0.0.0",
+  "command_name": "sql-checkrpc",
+  "extension_author": "CleverNamesTaken",
+  "original_author": "Tw1sm",
+  "repo_url": "https://github.com/Tw1sm/SQL-BOF",
+  "help": "Enumerate RPC status of linked servers",
+  "long_help": "",
+  "depends_on": "coff-loader",
+  "entrypoint": "go",
+  "files": [
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "checkrpc.x64.o"
+    },
+    {
+      "os": "windows",
+      "arch": "386",
+      "path": "checkrpc.x86.o"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "server",
+      "desc": "SQL server to connect to",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "database",
+      "desc": "Optional: Database to use",
+      "type": "string",
+      "optional": true,
+      "default":""
+    },
+    {
+      "name": "link",
+      "desc": "Optional: Execute query through linked server",
+      "type": "string",
+      "optional": true,
+      "default":""
+    },
+    {
+      "name": "impersonate",
+      "desc": "Optional: User to impersonate during execution",
+      "type": "string",
+      "optional": true,
+      "default":""
+    }
+  ]
+}

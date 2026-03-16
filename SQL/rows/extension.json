@@ -1,0 +1,59 @@
+{
+  "name": "sql-rows",
+  "version": "0.0.0",
+  "command_name": "sql-rows",
+  "extension_author": "CleverNamesTaken",
+  "original_author": "Tw1sm",
+  "repo_url": "https://github.com/Tw1sm/SQL-BOF",
+  "help": "Get the count of rows in a table",
+  "long_help": "",
+  "depends_on": "coff-loader",
+  "entrypoint": "go",
+  "files": [
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "rows.x64.o"
+    },
+    {
+      "os": "windows",
+      "arch": "386",
+      "path": "rows.x86.o"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "server",
+      "desc": "SQL server to connect to",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "table",
+      "desc": "Table to count rows from",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "database",
+      "desc": "Optional: Database to use",
+      "type": "string",
+      "optional": true,
+      "default":""
+    },
+    {
+      "name": "linkedserver",
+      "desc": "Optional: Execute query through linked server",
+      "type": "string",
+      "optional": true,
+      "default":""
+    },
+    {
+      "name": "impersonate",
+      "desc": "Optional: User to impersonate during execution",
+      "type": "string",
+      "optional": true,
+      "default":""
+    }
+  ]
+}

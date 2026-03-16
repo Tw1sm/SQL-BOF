@@ -1,0 +1,65 @@
+{
+  "name": "sql-checkrpc",
+  "version": "0.0.0",
+  "command_name": "sql-togglemodule",
+  "extension_author": "CleverNamesTaken",
+  "original_author": "Tw1sm",
+  "repo_url": "https://github.com/Tw1sm/SQL-BOF",
+  "help": "Toggle CLR, OLE, RPC or xp_cmdshell",
+  "long_help": "Toggle on or off CLR, OLE, RPC or xp_cmdshell.  For rpc, valid values are TRUE or FALSE.  For all others, use 1 to enable or 0 to disable.",
+  "depends_on": "coff-loader",
+  "entrypoint": "go",
+  "files": [
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "togglemodule.x64.o"
+    },
+    {
+      "os": "windows",
+      "arch": "386",
+      "path": "togglemodule.x86.o"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "server",
+      "desc": "SQL server to connect to",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "module",
+      "desc": "Module to toggle. Valid choices are [rpc, clr enabled, xp_cmdshell, Ole Automation Procures]",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "value",
+      "desc": "Value to use for toggle.  For rpc, valid choices are 'TRUE' or 'FALSE'.  For all others, either 1 or 0",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "database",
+      "desc": "Optional: Database to use",
+      "type": "string",
+      "optional": true,
+      "default":""
+    },
+    {
+      "name": "link",
+      "desc": "Optional: Execute query through linked server",
+      "type": "string",
+      "optional": true,
+      "default":""
+    },
+    {
+      "name": "impersonate",
+      "desc": "Optional: User to impersonate during execution",
+      "type": "string",
+      "optional": true,
+      "default":""
+    }
+  ]
+}

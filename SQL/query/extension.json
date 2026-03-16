@@ -1,0 +1,59 @@
+{
+  "name": "sql-query",
+  "version": "0.0.0",
+  "command_name": "sql-query",
+  "extension_author": "CleverNamesTaken",
+  "original_author": "Tw1sm",
+  "repo_url": "https://github.com/Tw1sm/SQL-BOF",
+  "help": "Execute a custom SQL query",
+  "long_help": "",
+  "depends_on": "coff-loader",
+  "entrypoint": "go",
+  "files": [
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "query.x64.o"
+    },
+    {
+      "os": "windows",
+      "arch": "386",
+      "path": "query.x86.o"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "server",
+      "desc": "SQL server to connect to",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "query",
+      "desc": "Query to execute",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "database",
+      "desc": "Optional: Database to use",
+      "type": "string",
+      "optional": true,
+      "default":""
+    },
+    {
+      "name": "linkedserver",
+      "desc": "Optional: Execute query through linked server",
+      "type": "string",
+      "optional": true,
+      "default":""
+    },
+    {
+      "name": "impersonate",
+      "desc": "Optional: User to impersonate during execution",
+      "type": "string",
+      "optional": true,
+      "default":""
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "name": "sql-smb",
+  "version": "0.0.0",
+  "command_name": "sql-smb",
+  "extension_author": "CleverNamesTaken",
+  "original_author": "Tw1sm",
+  "repo_url": "https://github.com/Tw1sm/SQL-BOF",
+  "help": "Coerce NetNTLM auth via xp_dirtree",
+  "long_help": "",
+  "depends_on": "coff-loader",
+  "entrypoint": "go",
+  "files": [
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "smb.x64.o"
+    },
+    {
+      "os": "windows",
+      "arch": "386",
+      "path": "smb.x86.o"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "server",
+      "desc": "SQL server to connect to",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "listener",
+      "desc": "UNC path listener (e.g., \\\\host\\share)",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "database",
+      "desc": "Optional: Database to use",
+      "type": "string",
+      "optional": true,
+      "default":""
+    },
+    {
+      "name": "linkedserver",
+      "desc": "Optional: Execute query through linked server",
+      "type": "string",
+      "optional": true,
+      "default":""
+    },
+    {
+      "name": "impersonate",
+      "desc": "Optional: User to impersonate during execution",
+      "type": "string",
+      "optional": true,
+      "default":""
+    }
+  ]
+}
