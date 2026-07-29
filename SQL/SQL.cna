@@ -38,7 +38,8 @@ alias sql-whoami {
 beacon_command_register(
 	"sql-whoami", 
 	"Gather logged in user, mapped user and roles", 
-	"sql-whoami [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-whoami [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-info {
@@ -62,7 +63,8 @@ alias sql-info {
 beacon_command_register(
 	"sql-info", 
 	"Gather information about the SQL server", 
-	"sql-info [server] [opt: database]"
+	"sql-info [server] [opt: database]",
+	"bof"
 );
 
 alias sql-impersonate {
@@ -86,7 +88,8 @@ alias sql-impersonate {
 beacon_command_register(
 	"sql-impersonate", 
 	"Enumerate users that can be impersonated", 
-	"sql-impersonate [server] [opt: database]"
+	"sql-impersonate [server] [opt: database]",
+	"bof"
 );
 
 alias sql-links {
@@ -112,7 +115,8 @@ alias sql-links {
 beacon_command_register(
 	"sql-links", 
 	"Enumerate linked servers", 
-	"sql-links [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-links [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-users {
@@ -138,7 +142,8 @@ alias sql-users {
 beacon_command_register(
 	"sql-users", 
 	"Enumerate users with database access", 
-	"sql-users [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-users [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-databases {
@@ -164,7 +169,8 @@ alias sql-databases {
 beacon_command_register(
 	"sql-databases", 
 	"Enumerate databases on a server", 
-	"sql-databases [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-databases [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-tables {
@@ -190,7 +196,8 @@ alias sql-tables {
 beacon_command_register(
 	"sql-tables", 
 	"Enumerate tables within a database", 
-	"sql-tables [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-tables [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-columns {
@@ -217,7 +224,8 @@ alias sql-columns {
 beacon_command_register(
 	"sql-columns", 
 	"Enumerate columns within a table", 
-	"sql-columns [server] [table] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-columns [server] [table] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-rows {
@@ -244,7 +252,8 @@ alias sql-rows {
 beacon_command_register(
 	"sql-rows", 
 	"Get the count of rows in a table", 
-	"sql-rows [server] [table] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-rows [server] [table] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-checkrpc {
@@ -270,7 +279,8 @@ alias sql-checkrpc {
 beacon_command_register(
 	"sql-checkrpc", 
 	"Enumerate RPC status of linked servers", 
-	"sql-checkrpc [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-checkrpc [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-query {
@@ -297,7 +307,8 @@ alias sql-query {
 beacon_command_register(
 	"sql-query", 
 	"Execute a custom SQL query", 
-	"sql-query [server] [query] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-query [server] [query] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-search {
@@ -324,7 +335,8 @@ alias sql-search {
 beacon_command_register(
 	"sql-search", 
 	"Search a table for a column name", 
-	"sql-search [server] [keyword] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-search [server] [keyword] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-smb {
@@ -351,7 +363,8 @@ alias sql-smb {
 beacon_command_register(
 	"sql-smb", 
 	"Coerce NetNTLM auth via xp_dirtree", 
-	"sql-smb [server] [\\\\listener] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-smb [server] [\\\\listener] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-enablerpc {
@@ -377,7 +390,8 @@ alias sql-enablerpc {
 beacon_command_register(
 	"sql-enablerpc", 
 	"Enable RPC and RPC Out on linked server", 
-	"sql-enablerpc [server] [linkedserver] [opt: database] [opt: impersonate]"
+	"sql-enablerpc [server] [linkedserver] [opt: database] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-disablerpc {
@@ -403,7 +417,8 @@ alias sql-disablerpc {
 beacon_command_register(
 	"sql-disablerpc", 
 	"Disable RPC and RPC Out on linked server", 
-	"sql-disablerpc [server] [linkedserver] [opt: database] [opt: impersonate]"
+	"sql-disablerpc [server] [linkedserver] [opt: database] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-enableclr {
@@ -429,7 +444,8 @@ alias sql-enableclr {
 beacon_command_register(
 	"sql-enableclr", 
 	"Enable CLR integration", 
-	"sql-enableclr [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-enableclr [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-disableclr {
@@ -455,7 +471,8 @@ alias sql-disableclr {
 beacon_command_register(
 	"sql-disableclr", 
 	"Enable CLR integration", 
-	"sql-disableclr [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-disableclr [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-enablexp {
@@ -481,7 +498,8 @@ alias sql-enablexp {
 beacon_command_register(
 	"sql-enablexp", 
 	"Enable xp_cmdshell", 
-	"sql-enablexp [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-enablexp [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-disablexp {
@@ -507,7 +525,8 @@ alias sql-disablexp {
 beacon_command_register(
 	"sql-disablexp", 
 	"Disable xp_cmdshell", 
-	"sql-disablexp [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-disablexp [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-enableole {
@@ -533,7 +552,8 @@ alias sql-enableole {
 beacon_command_register(
 	"sql-enableole", 
 	"Enable OLE Automation Procedures", 
-	"sql-enableole [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-enableole [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-disableole {
@@ -559,7 +579,8 @@ alias sql-disableole {
 beacon_command_register(
 	"sql-disableole", 
 	"Disable OLE Automation Procedures", 
-	"sql-disableole [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-disableole [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-xpcmd {
@@ -587,7 +608,8 @@ beacon_command_register(
 	"sql-xpcmd", 
 	"Execute a system command using xp_cmdshell", 
 	"sql-xpcmd [server] [command] [opt: database] [opt: linkedserver] [opt: impersonate]\n\n" .
-	"Output returned unless using a linked server. WARNING: running a persistent command will cause the beacon to hang"
+	"Output returned unless using a linked server. WARNING: running a persistent command will cause the beacon to hang",
+	"bof"
 );
 
 alias sql-olecmd {
@@ -615,7 +637,8 @@ beacon_command_register(
 	"sql-olecmd", 
 	"Execute a system command using OLE automation procedures", 
 	"sql-olecmd [server] [command] [opt: database] [opt: linkedserver] [opt: impersonate]\n\n" .
-	"Output is not returned"
+	"Output is not returned",
+	"bof"
 );
 
 alias sql-clr {
@@ -674,7 +697,8 @@ alias sql-clr {
 beacon_command_register(
 	"sql-clr", 
 	"Load and execute .NET assembly in a stored procedure", 
-	"sql-clr [server] [dll_path] [function] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-clr [server] [dll_path] [function] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-agentcmd {
@@ -702,7 +726,8 @@ beacon_command_register(
 	"sql-agentcmd", 
 	"Execute a system command using agent jobs", 
 	"sql-agentcmd [server] [command] [opt: database] [opt: linkedserver] [opt: impersonate]\n\n" .
-	"Output is not returned"
+	"Output is not returned",
+	"bof"
 );
 
 alias sql-agentstatus {
@@ -728,7 +753,8 @@ alias sql-agentstatus {
 beacon_command_register(
 	"sql-agentstatus", 
 	"Enumerate SQL agent status and jobs", 
-	"sql-agentstatus [server] [opt: database] [opt: linkedserver] [opt: impersonate]"
+	"sql-agentstatus [server] [opt: database] [opt: linkedserver] [opt: impersonate]",
+	"bof"
 );
 
 alias sql-adsi {
@@ -757,7 +783,8 @@ beacon_command_register(
 	"sql-adsi", 
 	"Obtain ADSI creds from ADSI linked server", 
 	"sql-adsi [server] [ADSI_linkedserver] [opt: port] [opt: database] [opt: linkedserver] [opt: impersonate]\n\n" .
-	"Port defaults to 4444. This gets opened on the SQL Server with the ADSI link, not the beaconing host"
+	"Port defaults to 4444. This gets opened on the SQL Server with the ADSI link, not the beaconing host",
+	"bof"
 );
 
 alias sql-1434udp {
@@ -781,5 +808,6 @@ beacon_command_register(
 	"sql-1434udp", 
 	"Obtain SQL Server connection information from the SQL Server Browser service (1434/UDP)", 
 	"sql-1434udp [server IP]\n\n" .
-	"Must provide an IP; hostnames are not accepted"
+	"Must provide an IP; hostnames are not accepted",
+	"bof"
 );
