@@ -5,7 +5,7 @@
 #include "sql_agent.c"
 
 
-void CheckAgentStatus(char* server, char* database, char* link, char* impersonate)
+void CheckAgentStatus(char* server, char* user, char* password, char* database, char* link, char* impersonate, BOOL encrypt, char* driver)
 {
     SQLHENV env			 = NULL;
     SQLHSTMT stmt 		 = NULL;
@@ -15,11 +15,11 @@ void CheckAgentStatus(char* server, char* database, char* link, char* impersonat
 
     if (link == NULL)
 	{
-		dbc = ConnectToSqlServer(&env, server, database);
+		dbc = ConnectToSqlServer(&env, server, user, password, database, encrypt, driver);
 	}
 	else
 	{
-		dbc = ConnectToSqlServer(&env, server, NULL);
+		dbc = ConnectToSqlServer(&env, server, user, password, NULL, encrypt, driver);
 	}
 
     if (dbc == NULL) {
@@ -82,9 +82,13 @@ VOID go(
 ) 
 {
 	char* server;
+	char* user;
+	char* password;
 	char* database;
 	char* link;
 	char* impersonate;
+	BOOL encrypt	= TRUE;
+	char* driver 	= NULL;
 
 	//
 	// parse beacon args 
@@ -93,14 +97,21 @@ VOID go(
 	BeaconDataParse(&parser, Buffer, Length);
 	
 	server	 	= BeaconDataExtract(&parser, NULL);
+	user	 	= BeaconDataExtract(&parser, NULL);
+	password	= BeaconDataExtract(&parser, NULL);
 	database 	= BeaconDataExtract(&parser, NULL);
 	link 		= BeaconDataExtract(&parser, NULL);
 	impersonate = BeaconDataExtract(&parser, NULL);
+	encrypt = BeaconDataInt(&parser) == 0;
+	driver = BeaconDataExtract(&parser, NULL);
 
 	server = *server == 0 ? "localhost" : server;
+	user = *user == 0 ? NULL : user;
+	password = *password == 0 ? NULL : password;
 	database = *database == 0 ? "master" : database;
 	link = *link  == 0 ? NULL : link;
 	impersonate = *impersonate == 0 ?  NULL : impersonate;
+	driver = (driver == NULL || *driver == 0) ? NULL : driver;
 
 	if(!bofstart())
 	{
@@ -112,7 +123,7 @@ VOID go(
 		return;
 	}
 	
-	CheckAgentStatus(server, database, link, impersonate);
+	CheckAgentStatus(server, user, password, database, link, impersonate, encrypt, driver);
 
 	printoutput(TRUE);
 };
@@ -125,13 +136,13 @@ int main()
 	// GOAD uses SQLExpress so turning to makeshift lab here
 	//
 	internal_printf("============ BASE TEST ============\n\n");
-	CheckAgentStatus("192.168.0.215", "master", NULL, NULL);
+	CheckAgentStatus("192.168.0.215", NULL, NULL, "master", NULL, NULL, TRUE, NULL);
 
 	internal_printf("\n\n============ IMPERSONATE TEST ============\n\n");
-	CheckAgentStatus("192.168.0.215", "master", NULL, "sa");
+	CheckAgentStatus("192.168.0.215", NULL, NULL, "master", NULL, "sa", TRUE, NULL);
 
 	internal_printf("\n\n============ LINK TEST ============\n\n");
-	CheckAgentStatus("192.168.0.215", "master", "TRETOGOR", NULL);
+	CheckAgentStatus("192.168.0.215", NULL, NULL, "master", "TRETOGOR", NULL, TRUE, NULL);
 }
 
 #endif

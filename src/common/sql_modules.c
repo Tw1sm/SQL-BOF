@@ -155,7 +155,12 @@ BOOL IsRpcEnabled(SQLHSTMT stmt, char* link)
     }
 
     char* result = GetSingleResult(stmt, FALSE);
-    
+    if (result == NULL)
+    {
+        intFree(query);
+        return FALSE;
+    }
+
     if (result[0] == '1')
     {
         enabled = TRUE;
@@ -221,7 +226,12 @@ BOOL IsModuleEnabled(SQLHSTMT stmt, char* name, char* link, char* impersonate)
     }
 
     char* result = GetSingleResult(stmt, FALSE);
-    
+    if (result == NULL)
+    {
+        intFree(query);
+        return FALSE;
+    }
+
     if (result[0] == '1')
     {
         enabled = TRUE;

@@ -3,7 +3,7 @@
 #include "sql.c"
 
 
-void CustomQuery(char* server, char* database, char* link, char* impersonate, char* query)
+void CustomQuery(char* server, char* user, char* password, char* database, char* link, char* impersonate, char* query, BOOL encrypt, char* driver)
 {
     SQLHENV env		= NULL;
     SQLHSTMT stmt 	= NULL;
@@ -13,11 +13,11 @@ void CustomQuery(char* server, char* database, char* link, char* impersonate, ch
 
     if (link == NULL)
 	{
-		dbc = ConnectToSqlServer(&env, server, database);
+		dbc = ConnectToSqlServer(&env, server, user, password, database, encrypt, driver);
 	}
 	else
 	{
-		dbc = ConnectToSqlServer(&env, server, NULL);
+		dbc = ConnectToSqlServer(&env, server, user, password, NULL, encrypt, driver);
 	}
 
     if (dbc == NULL) {
@@ -65,10 +65,14 @@ VOID go(
 ) 
 {
 	char* server;
+	char* user;
+	char* password;
 	char* database;
 	char* link;
 	char* impersonate;
 	char* query;
+	BOOL encrypt	= TRUE;
+	char* driver 	= NULL;
 
 	//
 	// parse beacon args 
@@ -77,15 +81,22 @@ VOID go(
 	BeaconDataParse(&parser, Buffer, Length);
 	
 	server	 	= BeaconDataExtract(&parser, NULL);
+	user	 	= BeaconDataExtract(&parser, NULL);
+	password 	= BeaconDataExtract(&parser, NULL);
 	database 	= BeaconDataExtract(&parser, NULL);
 	link 		= BeaconDataExtract(&parser, NULL);
 	impersonate = BeaconDataExtract(&parser, NULL);
 	query 		= BeaconDataExtract(&parser, NULL);
+	encrypt = BeaconDataInt(&parser) == 0;
+	driver = BeaconDataExtract(&parser, NULL);
 
 	server = *server == 0 ? "localhost" : server;
+	user = *user == 0 ? NULL : user;
+	password = *password == 0 ? NULL : password;
 	database = *database == 0 ? "master" : database;
 	link = *link  == 0 ? NULL : link;
 	impersonate = *impersonate == 0 ?  NULL : impersonate;
+	driver = (driver == NULL || *driver == 0) ? NULL : driver;
 
 	if(!bofstart())
 	{
@@ -102,7 +113,7 @@ VOID go(
 		return;
 	}
 	
-	CustomQuery(server, database, link, impersonate, query);
+	CustomQuery(server, user, password, database, link, impersonate, query, encrypt, driver);
 
 	printoutput(TRUE);
 };
@@ -112,13 +123,13 @@ VOID go(
 int main()
 {
 	internal_printf("============ BASE TEST ============\n\n");
-	CustomQuery("castelblack.north.sevenkingdoms.local", "master", NULL, NULL, "SELECT name, database_id FROM sys.databases;");
+	CustomQuery("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, NULL, "SELECT name, database_id FROM sys.databases;", TRUE, NULL);
 
 	internal_printf("\n\n============ IMPERSONATE TEST ============\n\n");
-	CustomQuery("castelblack.north.sevenkingdoms.local", "master", NULL, "sa", "SELECT name, database_id FROM sys.databases;");
+	CustomQuery("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, "sa", "SELECT name, database_id FROM sys.databases;", TRUE, NULL);
 
 	internal_printf("\n\n============ LINK TEST ============\n\n");
-	CustomQuery("castelblack.north.sevenkingdoms.local", "master", "BRAAVOS", NULL, "SELECT name, database_id FROM sys.databases;");
+	CustomQuery("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", "BRAAVOS", NULL, "SELECT name, database_id FROM sys.databases;", TRUE, NULL);
 }
 
 #endif
