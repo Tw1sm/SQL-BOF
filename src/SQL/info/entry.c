@@ -58,14 +58,14 @@ void FreeSqlInfo(SQLINFO* info) {
 }
 
 
-void GetSQLInfo(char* server, char* user, char* password, char* database) {
+void GetSQLInfo(char* server, char* user, char* password, char* database, BOOL encrypt, char* driver) {
 	SQLHENV env		= NULL;
 	SQLHSTMT stmt 	= NULL;
 	SQLRETURN ret;
 	SQLINFO info;
 	memset(&info, 0, sizeof(SQLINFO));
 	
-	SQLHDBC dbc = ConnectToSqlServer(&env, server, user, password, database);
+	SQLHDBC dbc = ConnectToSqlServer(&env, server, user, password, database, encrypt, driver);
 
 	if (dbc == NULL)
 	{
@@ -412,6 +412,8 @@ VOID go(
 	char* user 	= NULL;
 	char* password	= NULL;
 	char* database 	= NULL;
+	BOOL encrypt	= TRUE;
+	char* driver 	= NULL;
 
 	//
 	// parse beacon args 
@@ -422,18 +424,21 @@ VOID go(
 	user = BeaconDataExtract(&parser, NULL);
 	password = BeaconDataExtract(&parser, NULL);
 	database = BeaconDataExtract(&parser, NULL);
+	encrypt = BeaconDataInt(&parser) == 0;
+	driver = BeaconDataExtract(&parser, NULL);
 
 	server = *server == 0 ? "localhost" : server;
 	user = *user == 0 ? NULL : user;
 	password = *password == 0 ? NULL : password;
 	database = *database == 0 ? "master" : database;
+	driver = (driver == NULL || *driver == 0) ? NULL : driver;
 
 	if(!bofstart())
 	{
 		return;
 	}
 	
-	GetSQLInfo(server, user, password, database);
+	GetSQLInfo(server, user, password, database, encrypt, driver);
 
 	printoutput(TRUE);
 };
@@ -443,7 +448,7 @@ VOID go(
 int main()
 {
 	internal_printf("============ BASE TEST ============\n\n");
-	GetSQLInfo("castelblack.north.sevenkingdoms.local", NULL, NULL, "master");
+	GetSQLInfo("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", TRUE, NULL);
 }
 
 #endif

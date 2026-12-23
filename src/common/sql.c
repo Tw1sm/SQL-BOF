@@ -399,13 +399,18 @@ BOOL PrintQueryResults(SQLHSTMT stmt, BOOL hasHeader)
 }
 
 //
-// connects to a SQL server
+// ConnectToSqlServer - connects to a SQL server
+// env: receives the allocated environment handle
+// server: target server
+// user: SQL login, NULL for Windows authentication
+// password: SQL password, ignored when user is NULL
+// dbName: initial database, may be NULL when a linked server is used
+// encrypt: TRUE to encrypt the connection (default), FALSE to disable
+// driver: ODBC driver name to use, NULL for the legacy "SQL Server" driver
 //
-SQLHDBC ConnectToSqlServer(SQLHENV* env, char* server, char* user, char* password, char* dbName)
+SQLHDBC ConnectToSqlServer(SQLHENV* env, char* server, char* user, char* password, char* dbName, BOOL encrypt, char* driver)
 {
     SQLRETURN ret;
-    SQLCHAR connstr[1024];
-    size_t totalSize = sizeof(connstr);
     SQLHDBC dbc = NULL;
 
     //
@@ -438,15 +443,20 @@ SQLHDBC ConnectToSqlServer(SQLHENV* env, char* server, char* user, char* passwor
         return NULL;
     }
     
-    MSVCRT$_snprintf((char*)connstr, totalSize - 1, "DRIVER={SQL Server};SERVER=%s;", server);
+    //
+    // build the connection string suffix (everything after DRIVER=...)
+    //
+    SQLCHAR connsuffix[1024];
+    size_t totalSize = sizeof(connsuffix);
+    MSVCRT$_snprintf((char*)connsuffix, totalSize - 1, "SERVER=%s;", server);
 
     //
     // dbName may be NULL when a linked server is used
     //
     if (dbName != NULL)
     {
-        size_t len = MSVCRT$strlen(connstr);
-        MSVCRT$_snprintf((char*)connstr + len, totalSize - len - 1, "DATABASE=%s;", dbName);
+        size_t len = MSVCRT$strlen(connsuffix);
+        MSVCRT$_snprintf((char*)connsuffix + len, totalSize - len - 1, "DATABASE=%s;", dbName);
     }
 
     //
@@ -454,18 +464,44 @@ SQLHDBC ConnectToSqlServer(SQLHENV* env, char* server, char* user, char* passwor
     //
     if (user == NULL)
     {
-        MSVCRT$strncat((char*)connstr, "Trusted_Connection=Yes;", totalSize - MSVCRT$strlen(connstr) - 1);
+        MSVCRT$strncat((char*)connsuffix, "Trusted_Connection=Yes;", totalSize - MSVCRT$strlen(connsuffix) - 1);
     }
     else
     {
-        size_t len = MSVCRT$strlen(connstr);
-        MSVCRT$_snprintf((char*)connstr + len, totalSize - len - 1, "UID=%s;PWD=%s;", user, password ? password : "");
+        size_t len = MSVCRT$strlen(connsuffix);
+        MSVCRT$_snprintf((char*)connsuffix + len, totalSize - len - 1, "UID=%s;PWD=%s;", user, password ? password : "");
     }
 
     //
-    // connect to the sql server
+    // default to the legacy SQL Server driver unless one is specified;
+    // newer drivers (snac11, odbc13/17/18) handle TLS handshakes against
+    // servers with CNG-based certs where DBNETLIB fails
     //
-    internal_printf("[*] Connecting to %s:1433\n", server);
+    if (driver == NULL)
+    {
+        driver = "SQL Server";
+    }
+
+    //
+    // encryption is on by default; TrustServerCertificate avoids SSL errors
+    // against the self-signed certs SQL Server uses when none is provisioned.
+    // the legacy driver wants true/false, newer drivers want yes/no
+    //
+    BOOL legacy = MSVCRT$strcmp(driver, "SQL Server") == 0;
+    if (encrypt)
+    {
+        MSVCRT$strncat((char*)connsuffix, legacy ? "Encrypt=true;TrustServerCertificate=true;" : "Encrypt=yes;TrustServerCertificate=yes;", totalSize - MSVCRT$strlen(connsuffix) - 1);
+    }
+    else
+    {
+        MSVCRT$strncat((char*)connsuffix, legacy ? "Encrypt=false;" : "Encrypt=no;", totalSize - MSVCRT$strlen(connsuffix) - 1);
+    }
+
+    internal_printf("[*] Connecting to %s:1433 (driver: %s, encryption: %s)\n", server, driver, encrypt ? "on" : "off");
+
+    SQLCHAR connstr[1200];
+    MSVCRT$_snprintf((char*)connstr, sizeof(connstr) - 1, "DRIVER={%s};%s", driver, connsuffix);
+
     ret = ODBC32$SQLDriverConnect(dbc, NULL, connstr, SQL_NTS, NULL, 0, NULL, SQL_DRIVER_NOPROMPT);
     if (!SQL_SUCCEEDED(ret))
     {
@@ -473,7 +509,7 @@ SQLHDBC ConnectToSqlServer(SQLHENV* env, char* server, char* user, char* passwor
         ShowError(SQL_HANDLE_DBC, dbc);
         return NULL;
     }
-    
+
     internal_printf("[+] Successfully connected to database\n");
     return dbc;
 }

@@ -3,7 +3,7 @@
 #include "sql.c"
 
 
-void CheckDatabases(char* server, char* user, char* password, char* database, char* link, char* impersonate)
+void CheckDatabases(char* server, char* user, char* password, char* database, char* link, char* impersonate, BOOL encrypt, char* driver)
 {
     SQLHENV env		= NULL;
     SQLHSTMT stmt 	= NULL;
@@ -13,11 +13,11 @@ void CheckDatabases(char* server, char* user, char* password, char* database, ch
 
     if (link == NULL)
 	{
-		dbc = ConnectToSqlServer(&env, server, user, password, database);
+		dbc = ConnectToSqlServer(&env, server, user, password, database, encrypt, driver);
 	}
 	else
 	{
-		dbc = ConnectToSqlServer(&env, server, user, password, NULL);
+		dbc = ConnectToSqlServer(&env, server, user, password, NULL, encrypt, driver);
 	}
 
     if (dbc == NULL) {
@@ -72,6 +72,8 @@ VOID go(
 	char* database;
 	char* link;
 	char* impersonate;
+	BOOL encrypt	= TRUE;
+	char* driver 	= NULL;
 
 	//
 	// parse beacon args 
@@ -85,6 +87,8 @@ VOID go(
 	database 	= BeaconDataExtract(&parser, NULL);
 	link 		= BeaconDataExtract(&parser, NULL);
 	impersonate = BeaconDataExtract(&parser, NULL);
+	encrypt = BeaconDataInt(&parser) == 0;
+	driver = BeaconDataExtract(&parser, NULL);
 
 	server = *server == 0 ? "localhost" : server;
 	user = *user == 0 ? NULL : user;
@@ -92,6 +96,7 @@ VOID go(
 	database = *database == 0 ? "master" : database;
 	link = *link  == 0 ? NULL : link;
 	impersonate = *impersonate == 0 ?  NULL : impersonate;
+	driver = (driver == NULL || *driver == 0) ? NULL : driver;
 
 	if(!bofstart())
 	{
@@ -103,7 +108,7 @@ VOID go(
 		return;
 	}
 	
-	CheckDatabases(server, user, password, database, link, impersonate);
+	CheckDatabases(server, user, password, database, link, impersonate, encrypt, driver);
 
 	printoutput(TRUE);
 };
@@ -113,13 +118,13 @@ VOID go(
 int main()
 {
 	internal_printf("============ BASE TEST ============\n\n");
-	CheckDatabases("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, NULL);
+	CheckDatabases("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, NULL, TRUE, NULL);
 
 	internal_printf("\n\n============ IMPERSONATE TEST ============\n\n");
-	CheckDatabases("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, "sa");
+	CheckDatabases("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, "sa", TRUE, NULL);
 
 	internal_printf("\n\n============ LINK TEST ============\n\n");
-	CheckDatabases("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", "BRAAVOS", NULL);
+	CheckDatabases("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", "BRAAVOS", NULL, TRUE, NULL);
 }
 
 #endif

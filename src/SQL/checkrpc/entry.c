@@ -3,7 +3,7 @@
 #include "sql.c"
 
 
-void CheckRpc(char* server, char* user, char* password, char* database, char* link, char* impersonate)
+void CheckRpc(char* server, char* user, char* password, char* database, char* link, char* impersonate, BOOL encrypt, char* driver)
 {
     SQLHENV env		= NULL;
     SQLHSTMT stmt 	= NULL;
@@ -13,11 +13,11 @@ void CheckRpc(char* server, char* user, char* password, char* database, char* li
 
     if (link == NULL)
 	{
-		dbc = ConnectToSqlServer(&env, server, user, password, database);
+		dbc = ConnectToSqlServer(&env, server, user, password, database, encrypt, driver);
 	}
 	else
 	{
-		dbc = ConnectToSqlServer(&env, server, user, password, NULL);
+		dbc = ConnectToSqlServer(&env, server, user, password, NULL, encrypt, driver);
 	}
 
     if (dbc == NULL) {
@@ -70,6 +70,8 @@ VOID go(
 	char* database;
 	char* link;
 	char* impersonate;
+	BOOL encrypt	= TRUE;
+	char* driver 	= NULL;
 
 	//
 	// parse beacon args 
@@ -83,6 +85,8 @@ VOID go(
 	database 	= BeaconDataExtract(&parser, NULL);
 	link 		= BeaconDataExtract(&parser, NULL);
 	impersonate = BeaconDataExtract(&parser, NULL);
+	encrypt = BeaconDataInt(&parser) == 0;
+	driver = BeaconDataExtract(&parser, NULL);
 
 	server = *server == 0 ? "localhost" : server;
 	database = *database == 0 ? "master" : database;
@@ -90,6 +94,7 @@ VOID go(
 	password = *password == 0 ? NULL : password;
 	link = *link  == 0 ? NULL : link;
 	impersonate = *impersonate == 0 ?  NULL : impersonate;
+	driver = (driver == NULL || *driver == 0) ? NULL : driver;
 
 	if(!bofstart())
 	{
@@ -101,7 +106,7 @@ VOID go(
 		return;
 	}
 	
-	CheckRpc(server, user, password, database, link, impersonate);
+	CheckRpc(server, user, password, database, link, impersonate, encrypt, driver);
 
 	printoutput(TRUE);
 };
@@ -111,13 +116,13 @@ VOID go(
 int main()
 {
 	internal_printf("============ BASE TEST ============\n\n");
-	CheckRpc("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, NULL);
+	CheckRpc("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, NULL, TRUE, NULL);
 
 	internal_printf("\n\n============ IMPERSONATE TEST ============\n\n");
-	CheckRpc("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, "sa");
+	CheckRpc("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, "sa", TRUE, NULL);
 
 	internal_printf("\n\n============ LINK TEST ============\n\n");
-	CheckRpc("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", "BRAAVOS", NULL);
+	CheckRpc("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", "BRAAVOS", NULL, TRUE, NULL);
 }
 
 #endif

@@ -3,7 +3,7 @@
 #include "sql.c"
 
 
-void CheckTableRows(char* server, char* user, char* password, char* database, char* link, char* impersonate, char* table)
+void CheckTableRows(char* server, char* user, char* password, char* database, char* link, char* impersonate, char* table, BOOL encrypt, char* driver)
 {
     SQLHENV env		= NULL;
     SQLHSTMT stmt 	= NULL;
@@ -16,11 +16,11 @@ void CheckTableRows(char* server, char* user, char* password, char* database, ch
 
     if (link == NULL)
 	{
-		dbc = ConnectToSqlServer(&env, server, user, password, database);
+		dbc = ConnectToSqlServer(&env, server, user, password, database, encrypt, driver);
 	}
 	else
 	{
-		dbc = ConnectToSqlServer(&env, server, user, password, NULL);
+		dbc = ConnectToSqlServer(&env, server, user, password, NULL, encrypt, driver);
 	}
 
     if (dbc == NULL) {
@@ -162,6 +162,8 @@ VOID go(
 	char* table;
 	char* link;
 	char* impersonate;
+	BOOL encrypt	= TRUE;
+	char* driver 	= NULL;
 
 	//
 	// parse beacon args 
@@ -176,6 +178,8 @@ VOID go(
 	table 		= BeaconDataExtract(&parser, NULL);
 	link 		= BeaconDataExtract(&parser, NULL);
 	impersonate = BeaconDataExtract(&parser, NULL);
+	encrypt = BeaconDataInt(&parser) == 0;
+	driver = BeaconDataExtract(&parser, NULL);
 
 
 	server = *server == 0 ? "localhost" : server;
@@ -185,6 +189,7 @@ VOID go(
 	table = *table == 0 ? NULL : table;
 	link = *link  == 0 ? NULL : link;
 	impersonate = *impersonate == 0 ?  NULL : impersonate;
+	driver = (driver == NULL || *driver == 0) ? NULL : driver;
 
 	if(!bofstart())
 	{
@@ -203,7 +208,7 @@ VOID go(
 		return;
 	}
 	
-	CheckTableRows(server, user, password, database, link, impersonate, table);
+	CheckTableRows(server, user, password, database, link, impersonate, table, encrypt, driver);
 
 	printoutput(TRUE);
 };
@@ -213,13 +218,13 @@ VOID go(
 int main()
 {
 	internal_printf("============ BASE TEST ============\n\n");
-	CheckTableRows("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, NULL, "spt_monitor");
+	CheckTableRows("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, NULL, "spt_monitor", TRUE, NULL);
 
 	internal_printf("\n\n============ IMPERSONATE TEST ============\n\n");
-	CheckTableRows("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, "sa", "spt_monitor");
+	CheckTableRows("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", NULL, "sa", "spt_monitor", TRUE, NULL);
 
 	internal_printf("\n\n============ LINK TEST ============\n\n");
-	CheckTableRows("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", "BRAAVOS", NULL, "spt_monitor");
+	CheckTableRows("castelblack.north.sevenkingdoms.local", NULL, NULL, "master", "BRAAVOS", NULL, "spt_monitor", TRUE, NULL);
 }
 
 #endif

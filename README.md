@@ -8,6 +8,12 @@ A library of beacon object files to interact with remote SQL servers and data. T
 - Outflank C2: Load the python script located at `SQL/sql_bof.s1.py`
 
 ## Available commands
+All commands except `sql-1434udp` accept the optional flags `-u <user> -p <password>` to authenticate with SQL credentials instead of the beacon's Windows identity.
+
+Connection encryption is enabled by default (`Encrypt=yes/true;TrustServerCertificate=yes/true`). Pass `-noencrypt` to any command except `sql-1434udp` to disable it. The keyword value follows the driver: `true/false` for the legacy `SQL Server` driver, `yes/no` for the newer ones.
+
+The ODBC driver can be selected with `-driver <name>` (Cobalt Strike script only). Short names: `legacy` (SQL Server), `snac11`, `odbc13`, `odbc17`, `odbc18`; any other value is used as the literal driver name. Without `-driver`, the legacy `SQL Server` driver is used.
+
 |Commands|Usage|Notes|
 |--------|-----|-----|
 |sql-1434udp|[server IP] |Enumerate SQL Server connection info |
@@ -15,7 +21,7 @@ A library of beacon object files to interact with remote SQL servers and data. T
 |sql-agentcmd |[server] [command] [opt: database] [opt: linkedserver] [opt: impersonate] |Execute a system command using agent jobs |
 |sql-agentstatus |[server] [opt: database] [opt: linkedserver] [opt: impersonate] |Enumerate SQL agent status and jobs |
 |sql-checkrpc |[server] [opt: database] [opt: linkedserver] [opt: impersonate] |Enumerate RPC status of linked servers |
-|sql-clr |[server] [dll_path] [function] [opt: database] [opt: linkedserver] [opt: impersonate] |Load and execute .NET assembly in a stored procedure |
+|sql-clr |[server] [dll_path] [function] [opt: database] [opt: linkedserver] [opt: impersonate] [opt: class_name] |Load and execute .NET assembly in a stored procedure. class_name defaults to StoredProcedures |
 |sql-columns |[server] [table] [opt: database] [opt: linkedserver] [opt: impersonate] |Enumerate columns within a table |
 |sql-databases |[server] [opt: database] [opt: linkedserver] [opt: impersonate] |Enumerate databases on a server|
 |sql-disableclr |[server] [opt: database] [opt: linkedserver] [opt: impersonate] |Disable CLR integration |
