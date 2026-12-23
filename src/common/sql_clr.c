@@ -6,6 +6,25 @@
 #include <sql.h>
 #include "bofdefs.h"
 
+// TrustedAssembliesSupported: checks whether sys.trusted_assemblies exists on the target (SQL Server 2017+)
+// args: stmt = statement handle, link = optional linked server, impersonate = optional login to impersonate
+BOOL TrustedAssembliesSupported(SQLHSTMT stmt, char* link, char* impersonate)
+{
+    SQLCHAR* query = (SQLCHAR*)"SELECT CASE WHEN OBJECT_ID('sys.trusted_assemblies') IS NOT NULL THEN 1 ELSE 0 END;";
+
+    if (!HandleQuery(stmt, query, link, impersonate, FALSE))
+    {
+        internal_printf("[-] Error checking for sys.trusted_assemblies\n");
+        return FALSE;
+    }
+
+    char* result = GetSingleResult(stmt, FALSE);
+    BOOL supported = (result != NULL && result[0] == '1') ? TRUE : FALSE;
+
+    intFree(result);
+    return supported;
+}
+
 BOOL AssemblyHashExists(SQLHSTMT stmt, char* hash, char* link, char* impersonate)
 {
     BOOL exists = FALSE;
@@ -138,7 +157,6 @@ BOOL DeleteTrustedAssembly(SQLHSTMT stmt, char* hash, char* link, char* imperson
 
 BOOL AssemblyExists(SQLHSTMT stmt, char* assemblyName, char* link, char* impersonate)
 {
-    BOOL exists;
     char* prefix = "SELECT * FROM sys.assemblies WHERE name = '";
     char* suffix = "';";
 
@@ -157,15 +175,7 @@ BOOL AssemblyExists(SQLHSTMT stmt, char* assemblyName, char* link, char* imperso
     }
     
     char* resultHash = GetSingleResult(stmt, FALSE);
-    
-    if (MSVCRT$strcmp(resultHash, assemblyName) == 0)
-    {
-        exists = TRUE;
-    }
-    else
-    {
-        exists = FALSE;
-    }
+    BOOL exists = (resultHash != NULL && MSVCRT$strcmp(resultHash, assemblyName) == 0) ? TRUE : FALSE;
 
     ODBC32$SQLCloseCursor(stmt);
     intFree(query);
@@ -213,12 +223,12 @@ BOOL AssemblyStoredProcExists(SQLHSTMT stmt, char* function, char* link, char* i
     }
 
     char* result = GetSingleResult(stmt, FALSE);
-    BOOL exists = (MSVCRT$strcmp(result, function) == 0) ? TRUE : FALSE;
-    
+    BOOL exists = (result != NULL && MSVCRT$strcmp(result, function) == 0) ? TRUE : FALSE;
+
     ODBC32$SQLCloseCursor(stmt);
     intFree(query);
     intFree(result);
-    
+
     return exists;
 }
 
@@ -242,7 +252,7 @@ BOOL AssemblyFunctionExists(SQLHSTMT stmt, char* function, char* link, char* imp
     }
 
     char* result = GetSingleResult(stmt, FALSE);
-    BOOL exists = (MSVCRT$strcmp(result, function) == 0) ? TRUE : FALSE;
+    BOOL exists = (result != NULL && MSVCRT$strcmp(result, function) == 0) ? TRUE : FALSE;
 
     intFree(query);
     intFree(result);
@@ -250,7 +260,12 @@ BOOL AssemblyFunctionExists(SQLHSTMT stmt, char* function, char* link, char* imp
     return exists;
 }
 
-BOOL CreateAssemblyStoredProc(SQLHSTMT stmt, char* assemblyName, char* function, BOOL Adsi, char* link, char* impersonate)
+// CreateAssemblyStoredProc: creates a stored procedure or function mapping to a CLR method
+// args: stmt = statement handle, assemblyName = name of the created assembly,
+//       function = name of the procedure/function to create, className = CLR class holding the method
+//       (ignored for the ADSI variant), Adsi = TRUE for the ADSI ldapAssembly function,
+//       link = optional linked server, impersonate = optional login to impersonate
+BOOL CreateAssemblyStoredProc(SQLHSTMT stmt, char* assemblyName, char* function, char* className, BOOL Adsi, char* link, char* impersonate)
 {
     char* query = NULL;
 
@@ -279,10 +294,11 @@ BOOL CreateAssemblyStoredProc(SQLHSTMT stmt, char* assemblyName, char* function,
         //
         char* prefix    = "CREATE PROCEDURE [dbo].[";
         char* part2     = "] AS EXTERNAL NAME [";
-        char* part3     = "].[StoredProcedures].[";
+        char* part3     = "].[";
+        char* part4     = "].[";
         char* suffix    = "];";
 
-        size_t totalSize = MSVCRT$strlen(prefix) + MSVCRT$strlen(function) + MSVCRT$strlen(part2) + MSVCRT$strlen(assemblyName) + MSVCRT$strlen(part3) + MSVCRT$strlen(function) + MSVCRT$strlen(suffix) + 1;
+        size_t totalSize = MSVCRT$strlen(prefix) + MSVCRT$strlen(function) + MSVCRT$strlen(part2) + MSVCRT$strlen(assemblyName) + MSVCRT$strlen(part3) + MSVCRT$strlen(className) + MSVCRT$strlen(part4) + MSVCRT$strlen(function) + MSVCRT$strlen(suffix) + 1;
         query = (char*)intAlloc(totalSize * sizeof(char));
 
         MSVCRT$strcpy(query, prefix);
@@ -290,6 +306,8 @@ BOOL CreateAssemblyStoredProc(SQLHSTMT stmt, char* assemblyName, char* function,
         MSVCRT$strncat(query, part2,        totalSize - MSVCRT$strlen(query) - 1);
         MSVCRT$strncat(query, assemblyName, totalSize - MSVCRT$strlen(query) - 1);
         MSVCRT$strncat(query, part3,        totalSize - MSVCRT$strlen(query) - 1);
+        MSVCRT$strncat(query, className,    totalSize - MSVCRT$strlen(query) - 1);
+        MSVCRT$strncat(query, part4,        totalSize - MSVCRT$strlen(query) - 1);
         MSVCRT$strncat(query, function,     totalSize - MSVCRT$strlen(query) - 1);
         MSVCRT$strncat(query, suffix,       totalSize - MSVCRT$strlen(query) - 1);
     }
